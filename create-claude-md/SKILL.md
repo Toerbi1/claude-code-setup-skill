@@ -54,6 +54,8 @@ Other ecosystems (fallback only): Python `pyproject.toml`/`requirements.txt`, Ru
 
 If build/test/lint commands aren't in the manifests, check the `.github/` folder (`workflows/*.yml`, composite actions in `actions/`) for the actual invocations. Collect commands per layer (e.g. `./mvnw verify` for the backend, `npm run build` in `frontend/`, `terraform plan` in `infra/`).
 
+Also detect the test frameworks per layer from the same manifests (e.g. JUnit 5, Mockito, Testcontainers, `spring-boot-starter-test` in the backend; Vitest/Jest, Testing Library in the frontend) and the commands for unit and integration tests separately where they differ (e.g. `./mvnw test` vs. `./mvnw verify`). Test frameworks go into `## Tech Stack`, test commands into `## Commands`.
+
 If each present layer has a clear stack with usable commands, **do not ask about it**, use it directly. Layers that don't exist in the project are simply left out.
 
 ## Step 3 — Ask Q1: Goal (always, mandatory)
@@ -95,6 +97,9 @@ Skip this question entirely if Step 2 already yielded a clear stack.
 <0-10 lines — only include if the layout is non-obvious (monorepo, unusual src location); omit otherwise>
 
 ## Dokumentation
+<frozen block, see below>
+
+## Testing
 <frozen block, see below>
 
 ## Git
@@ -143,6 +148,32 @@ After every task that creates or changes code, update the documentation in `docs
 Code stays largely free of comments: descriptive names instead of comments, no Javadoc/TSDoc requirement. A comment only goes where a non-obvious why would otherwise be lost. Update existing documents instead of adding new ones next to them. Only update this file when structure, commands or conventions change. The documentation duty also applies in Ponytail mode. A task is only done when `docs/` matches the code.
 ```
 
+Testing block: copy verbatim, matching the language the rest of the file is written in, never reworded. The heading is `## Testing` in both languages.
+
+German (default):
+
+```markdown
+Tests entstehen mit dem Code, im selben Commit wie die Änderung:
+- **Unit-Tests** für Geschäftslogik: schnell, ohne Infrastruktur.
+- **Integrationstests** gegen echte Abhängigkeiten (Datenbank, Kafka usw.) per Testcontainers statt Mocks.
+- **Bugfixes** beginnen mit einem Test, der den Fehler reproduziert.
+- Kein Test für Trivialcode (Getter, Mapping ohne Logik, reine Konfiguration).
+
+Diese Teststrategie geht der Minimalregel von Ponytail vor. Eine Aufgabe ist erst abgeschlossen, wenn alle Tests grün sind.
+```
+
+English:
+
+```markdown
+Tests are written with the code, in the same commit as the change:
+- **Unit tests** for business logic: fast, no infrastructure.
+- **Integration tests** against real dependencies (database, Kafka etc.) via Testcontainers instead of mocks.
+- **Bug fixes** start with a test that reproduces the bug.
+- No tests for trivial code (getters, mapping without logic, pure configuration).
+
+This testing strategy takes precedence over Ponytail's minimal-check rule. A task is only done when all tests pass.
+```
+
 Git block: copy verbatim, matching the language the rest of the file is written in, never reworded. The heading is `## Git` in both languages.
 
 German (default):
@@ -150,7 +181,7 @@ German (default):
 ```markdown
 Committe selbstständig nach jeder abgeschlossenen logischen Einheit, nie alle Änderungen einer Session in einem Sammel-Commit:
 - Ein Commit enthält genau eine Änderung (Feature, Fix, Refactoring, Dependency-Update). Unabhängige Änderungen gezielt getrennt stagen und einzeln committen.
-- Die zugehörige Dokumentation in `docs/` gehört in denselben Commit wie der Code.
+- Zugehörige Tests und Dokumentation in `docs/` gehören in denselben Commit wie der Code.
 - Commit-Messages nach Conventional Commits: `<type>(<scope>): <beschreibung>`, z. B. `feat(backend): …`, `fix: …`, `refactor: …`, `docs: …`, `chore: …`.
 - Gepusht wird nur auf ausdrückliche Anfrage.
 ```
@@ -160,14 +191,14 @@ English:
 ```markdown
 Commit on your own after every completed logical unit, never all changes of a session in one catch-all commit:
 - A commit contains exactly one change (feature, fix, refactoring, dependency update). Stage unrelated changes separately and commit them one by one.
-- The matching documentation in `docs/` goes into the same commit as the code.
+- Matching tests and documentation in `docs/` go into the same commit as the code.
 - Commit messages follow Conventional Commits: `<type>(<scope>): <description>`, e.g. `feat(backend): …`, `fix: …`, `refactor: …`, `docs: …`, `chore: …`.
 - Only push when explicitly asked.
 ```
 
-`## Goal`, `## Tech Stack`, `## Dokumentation`, `## Git` and `## Ponytail` are mandatory and always present, regardless of project type.
+`## Goal`, `## Tech Stack`, `## Dokumentation`, `## Testing`, `## Git` and `## Ponytail` are mandatory and always present, regardless of project type.
 
-On **Merge**: if the existing file already contains a documentation or Git/commit section, replace it with the matching frozen block instead of adding a second one. Custom rules from the old section that the frozen block does not cover move to `## Conventions`.
+On **Merge**: if the existing file already contains a documentation, testing or Git/commit section, replace it with the matching frozen block instead of adding a second one. Custom rules from the old section that the frozen block does not cover move to `## Conventions`.
 
 ## Step 7 — Enforce the 100-120 line cap
 
@@ -179,7 +210,7 @@ Count the total lines of the draft (including title, blank lines, headers). If �
 4. Flatten `## Tech Stack` to one bullet per layer, no sub-bullets or explanations; drop minor libraries but keep the frameworks.
 5. Cut `## Goal` to 2 lines max.
 
-Never delete or shorten `## Dokumentation`, `## Git` or `## Ponytail`. Never drop `## Goal` or `## Tech Stack` below one substantive line each. Those five sections are the floor.
+Never delete or shorten `## Dokumentation`, `## Testing`, `## Git` or `## Ponytail`. Never drop `## Goal` or `## Tech Stack` below one substantive line each. Those six sections are the floor.
 
 ## Step 8 — Write and report
 
