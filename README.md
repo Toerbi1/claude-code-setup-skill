@@ -58,7 +58,9 @@ Der Abschnitt `Dokumentation` ist ein fester Textblock (Deutsch oder Englisch). 
 - **Patterns** unter `docs/patterns/`
 - **APIs:** Specs (OpenAPI/Swagger, GraphQL, AsyncAPI für Kafka) werden immer aus dem Code generiert, `docs/api/` verweist nur darauf
 
-Der Code selbst bleibt weitgehend kommentarfrei, Kommentare gibt es nur für ein nicht offensichtliches Warum. ### Git-Commits
+Der Code selbst bleibt weitgehend kommentarfrei, Kommentare gibt es nur für ein nicht offensichtliches Warum.
+
+### Git-Commits
 
 Der Abschnitt `Git` ist ebenfalls ein fester Textblock. Claude committet selbstständig nach jeder abgeschlossenen logischen Einheit statt alle Änderungen einer Session in einem Sammel-Commit:
 
