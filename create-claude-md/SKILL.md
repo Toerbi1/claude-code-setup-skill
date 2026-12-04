@@ -8,7 +8,9 @@ description: >
   documents the goal, the tech stack, and includes the fixed Ponytail-ultra
   instruction line and the fixed documentation-duty section (ADRs, feature
   descriptions, patterns and API specs in ./docs; little to no code
-  comments). If a CLAUDE.md already exists, shows it and asks whether
+  comments) and the fixed Git section (small, cleanly separated
+  Conventional Commits instead of one commit per session). If a CLAUDE.md
+  already exists, shows it and asks whether
   to overwrite, merge, or abort — never overwrites silently. Use when the
   user asks to create, generate, write, (re)initialize, or update a
   CLAUDE.md file or Claude Code project instructions — e.g. "erstell mir
@@ -95,6 +97,9 @@ Skip this question entirely if Step 2 already yielded a clear stack.
 ## Dokumentation
 <frozen block, see below>
 
+## Git
+<frozen block, see below>
+
 ## Ponytail
 <frozen line — see below>
 ```
@@ -138,9 +143,31 @@ After every task that creates or changes code, update the documentation in `docs
 Code stays largely free of comments: descriptive names instead of comments, no Javadoc/TSDoc requirement. A comment only goes where a non-obvious why would otherwise be lost. Update existing documents instead of adding new ones next to them. Only update this file when structure, commands or conventions change. The documentation duty also applies in Ponytail mode. A task is only done when `docs/` matches the code.
 ```
 
-`## Goal`, `## Tech Stack`, `## Dokumentation` and `## Ponytail` are mandatory and always present, regardless of project type.
+Git block: copy verbatim, matching the language the rest of the file is written in, never reworded. The heading is `## Git` in both languages.
 
-On **Merge**: if the existing file already contains a documentation section, replace it with the frozen block instead of adding a second one. Custom documentation rules from the old file that the frozen block does not cover move to `## Conventions`.
+German (default):
+
+```markdown
+Committe selbstständig nach jeder abgeschlossenen logischen Einheit, nie alle Änderungen einer Session in einem Sammel-Commit:
+- Ein Commit enthält genau eine Änderung (Feature, Fix, Refactoring, Dependency-Update). Unabhängige Änderungen gezielt getrennt stagen und einzeln committen.
+- Die zugehörige Dokumentation in `docs/` gehört in denselben Commit wie der Code.
+- Commit-Messages nach Conventional Commits: `<type>(<scope>): <beschreibung>`, z. B. `feat(backend): …`, `fix: …`, `refactor: …`, `docs: …`, `chore: …`.
+- Gepusht wird nur auf ausdrückliche Anfrage.
+```
+
+English:
+
+```markdown
+Commit on your own after every completed logical unit, never all changes of a session in one catch-all commit:
+- A commit contains exactly one change (feature, fix, refactoring, dependency update). Stage unrelated changes separately and commit them one by one.
+- The matching documentation in `docs/` goes into the same commit as the code.
+- Commit messages follow Conventional Commits: `<type>(<scope>): <description>`, e.g. `feat(backend): …`, `fix: …`, `refactor: …`, `docs: …`, `chore: …`.
+- Only push when explicitly asked.
+```
+
+`## Goal`, `## Tech Stack`, `## Dokumentation`, `## Git` and `## Ponytail` are mandatory and always present, regardless of project type.
+
+On **Merge**: if the existing file already contains a documentation or Git/commit section, replace it with the matching frozen block instead of adding a second one. Custom rules from the old section that the frozen block does not cover move to `## Conventions`.
 
 ## Step 7 — Enforce the 100-120 line cap
 
@@ -152,7 +179,7 @@ Count the total lines of the draft (including title, blank lines, headers). If �
 4. Flatten `## Tech Stack` to one bullet per layer, no sub-bullets or explanations; drop minor libraries but keep the frameworks.
 5. Cut `## Goal` to 2 lines max.
 
-Never delete or shorten `## Dokumentation` or `## Ponytail`. Never drop `## Goal` or `## Tech Stack` below one substantive line each. Those four sections are the floor.
+Never delete or shorten `## Dokumentation`, `## Git` or `## Ponytail`. Never drop `## Goal` or `## Tech Stack` below one substantive line each. Those five sections are the floor.
 
 ## Step 8 — Write and report
 

@@ -1,6 +1,6 @@
 # create-claude-md
 
-Ein Claude Code Skill, der per kurzem Interview eine projektspezifische `CLAUDE.md` erstellt – maximal 100-120 Zeilen lang, immer mit Ziel, Tech-Stack, einer festen Dokumentationspflicht und der festen Anweisung, das Ponytail-Plugin auf Stufe `ultra` zu nutzen.
+Ein Claude Code Skill, der per kurzem Interview eine projektspezifische `CLAUDE.md` erstellt – maximal 100-120 Zeilen lang, immer mit Ziel, Tech-Stack, einer festen Dokumentationspflicht, festen Git-Commit-Regeln und der festen Anweisung, das Ponytail-Plugin auf Stufe `ultra` zu nutzen.
 
 ## Installation
 
@@ -47,7 +47,7 @@ Alternativ reicht auch eine natürlichsprachliche Anfrage wie *"erstell mir eine
 
 ### Ergebnis
 
-Die generierte `CLAUDE.md` enthält immer die Abschnitte `Goal`, `Tech Stack`, `Dokumentation` und `Ponytail` (Pflicht), optional `Commands`, `Conventions` und `Structure` – und bleibt garantiert bei maximal 120 Zeilen.
+Die generierte `CLAUDE.md` enthält immer die Abschnitte `Goal`, `Tech Stack`, `Dokumentation`, `Git` und `Ponytail` (Pflicht), optional `Commands`, `Conventions` und `Structure` – und bleibt garantiert bei maximal 120 Zeilen.
 
 ### Dokumentationspflicht
 
@@ -58,4 +58,13 @@ Der Abschnitt `Dokumentation` ist ein fester Textblock (Deutsch oder Englisch). 
 - **Patterns** unter `docs/patterns/`
 - **APIs:** Specs (OpenAPI/Swagger, GraphQL, AsyncAPI für Kafka) werden immer aus dem Code generiert, `docs/api/` verweist nur darauf
 
-Der Code selbst bleibt weitgehend kommentarfrei, Kommentare gibt es nur für ein nicht offensichtliches Warum. Bei **Merge** ersetzt der feste Block einen vorhandenen Dokumentationsabschnitt, eigene Regeln daraus wandern nach `Conventions`.
+Der Code selbst bleibt weitgehend kommentarfrei, Kommentare gibt es nur für ein nicht offensichtliches Warum. ### Git-Commits
+
+Der Abschnitt `Git` ist ebenfalls ein fester Textblock. Claude committet selbstständig nach jeder abgeschlossenen logischen Einheit statt alle Änderungen einer Session in einem Sammel-Commit:
+
+- ein Commit pro Änderung (Feature, Fix, Refactoring, Dependency-Update)
+- die zugehörige Doku in `docs/` im selben Commit wie der Code
+- Messages nach Conventional Commits (`feat(backend): …`, `fix: …`, …)
+- Push nur auf ausdrückliche Anfrage
+
+Bei **Merge** ersetzen die festen Blöcke vorhandene Abschnitte zu Dokumentation bzw. Git, eigene Regeln daraus wandern nach `Conventions`.
