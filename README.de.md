@@ -1,13 +1,21 @@
 # create-claude-md
 
+[English](README.md) | **Deutsch**
+
 Ein Claude Code Skill, der per kurzem Interview eine projektspezifische `CLAUDE.md` erstellt – maximal 100-120 Zeilen lang, immer mit Ziel, Tech-Stack, einer festen Dokumentationspflicht, einer Teststrategie, festen Git-Commit-Regeln und der festen Anweisung, das Ponytail-Plugin auf Stufe `ultra` zu nutzen. Fehlt Ponytail, richtet der Skill es mit ein.
+
+## Voraussetzungen
+
+- [Claude Code](https://claude.com/claude-code)
+- Das [Ponytail-Plugin](https://github.com/DietrichGebert/ponytail) richtet der Skill bei Bedarf selbst ein.
 
 ## Installation
 
-1. Ordner `create-claude-md/` in das globale Skills-Verzeichnis kopieren:
+1. Repo klonen: `git clone https://github.com/Toerbi1/claude-code-setup-skill.git`
+2. Ordner `create-claude-md/` in das globale Skills-Verzeichnis kopieren:
    - **Windows:** `%USERPROFILE%\.claude\skills\create-claude-md\`
    - **macOS/Linux:** `~/.claude/skills/create-claude-md/`
-2. Neue Claude Code Session starten (Skills werden nur beim Start geladen).
+3. Neue Claude Code Session starten (Skills werden nur beim Start geladen).
 
 ```bash
 # Beispiel macOS/Linux
@@ -89,3 +97,7 @@ Der Skill sorgt dafür, dass das [Ponytail-Plugin](https://github.com/DietrichGe
 
 - **Projekt:** In `.claude/settings.json` werden Marketplace (`extraKnownMarketplaces`) und `enabledPlugins` ergänzt. Claude Code bietet die Installation dann jedem an, der das Repo öffnet. Bestehende Einstellungen bleiben erhalten.
 - **Lokal:** Fehlt Ponytail auf dem eigenen Rechner, installiert Claude es nach Rückfrage per `claude plugin install`. Aktiv ist es ab der nächsten Session.
+
+## Lizenz
+
+[MIT](LICENSE)
