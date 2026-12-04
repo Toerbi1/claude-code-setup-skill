@@ -1,6 +1,6 @@
 # create-claude-md
 
-Ein Claude Code Skill, der per kurzem Interview eine projektspezifische `CLAUDE.md` erstellt – maximal 100-120 Zeilen lang, immer mit Ziel, Tech-Stack, einer festen Dokumentationspflicht, einer Teststrategie, festen Git-Commit-Regeln und der festen Anweisung, das Ponytail-Plugin auf Stufe `ultra` zu nutzen.
+Ein Claude Code Skill, der per kurzem Interview eine projektspezifische `CLAUDE.md` erstellt – maximal 100-120 Zeilen lang, immer mit Ziel, Tech-Stack, einer festen Dokumentationspflicht, einer Teststrategie, festen Git-Commit-Regeln und der festen Anweisung, das Ponytail-Plugin auf Stufe `ultra` zu nutzen. Fehlt Ponytail, richtet der Skill es mit ein.
 
 ## Installation
 
@@ -43,7 +43,8 @@ Alternativ reicht auch eine natürlichsprachliche Anfrage wie *"erstell mir eine
    - Ziel/Zweck des Projekts (immer gefragt, kann nicht automatisch erkannt werden)
    - Tech-Stack (nur für Schichten, die in Schritt 2 fehlen oder unklar sind)
    - Konventionen/Constraints (optional, mit "skip" überspringbar)
-4. **Fertige CLAUDE.md.** Claude schreibt die Datei ins Projekt-Root und meldet Zeilenzahl sowie enthaltene Abschnitte.
+4. **Fertige CLAUDE.md.** Claude schreibt die Datei ins Projekt-Root.
+5. **Ponytail sicherstellen.** Projekt-Settings ergänzen und Ponytail bei Bedarf lokal installieren (siehe unten). Danach meldet Claude Zeilenzahl, enthaltene Abschnitte und den Ponytail-Status.
 
 ### Ergebnis
 
@@ -81,3 +82,10 @@ Der Abschnitt `Git` ist ebenfalls ein fester Textblock. Claude committet selbsts
 - Push nur auf ausdrückliche Anfrage
 
 Bei **Merge** ersetzen die festen Blöcke vorhandene Abschnitte zu Dokumentation, Testing bzw. Git, eigene Regeln daraus wandern nach `Conventions`.
+
+### Ponytail-Installation
+
+Der Skill sorgt dafür, dass das [Ponytail-Plugin](https://github.com/DietrichGebert/ponytail) verfügbar ist:
+
+- **Projekt:** In `.claude/settings.json` werden Marketplace (`extraKnownMarketplaces`) und `enabledPlugins` ergänzt. Claude Code bietet die Installation dann jedem an, der das Repo öffnet. Bestehende Einstellungen bleiben erhalten.
+- **Lokal:** Fehlt Ponytail auf dem eigenen Rechner, installiert Claude es nach Rückfrage per `claude plugin install`. Aktiv ist es ab der nächsten Session.

@@ -1,24 +1,18 @@
 ---
 name: create-claude-md
 description: >
-  Creates or updates a project's CLAUDE.md file. Runs a short, targeted
-  interview (project goal, and only whatever tech-stack facts can't be
-  auto-detected from files like package.json, pyproject.toml, go.mod,
-  Cargo.toml), then writes a CLAUDE.md capped at 100-120 lines that always
-  documents the goal, the tech stack, and includes the fixed Ponytail-ultra
-  instruction line and the fixed documentation-duty section (ADRs, feature
-  descriptions, patterns and API specs in ./docs; little to no code
-  comments) and the fixed Git section (small, cleanly separated
-  Conventional Commits instead of one commit per session). If a CLAUDE.md
-  already exists, shows it and asks whether
-  to overwrite, merge, or abort — never overwrites silently. Use when the
-  user asks to create, generate, write, (re)initialize, or update a
-  CLAUDE.md file or Claude Code project instructions — e.g. "erstell mir
-  eine CLAUDE.md für dieses Projekt", "generate a CLAUDE.md for this repo",
-  "write project instructions for Claude", "set up Claude Code instructions
-  here", "leg mir eine CLAUDE.md an", "document this repo for Claude Code".
-  Do NOT use for general README writing, general code documentation, or
-  editing unrelated docs that aren't CLAUDE.md.
+  Creates or updates a project's CLAUDE.md (max 120 lines) via a short
+  interview, auto-detecting the tech stack per layer. Always writes goal,
+  tech stack and fixed sections for documentation in ./docs, testing,
+  separated Conventional Commits and Ponytail ultra; makes sure the
+  Ponytail plugin is installed. Never overwrites an existing CLAUDE.md
+  silently (overwrite/merge/abort). Use when the user asks to create,
+  generate, write, (re)initialize, or update a CLAUDE.md or Claude Code
+  project instructions, e.g. "erstell mir eine CLAUDE.md für dieses
+  Projekt", "generate a CLAUDE.md for this repo", "write project
+  instructions for Claude", "leg mir eine CLAUDE.md an". Do NOT use for
+  general README writing, code documentation, or docs that aren't
+  CLAUDE.md.
 ---
 
 # Create CLAUDE.md
@@ -212,6 +206,36 @@ Count the total lines of the draft (including title, blank lines, headers). If �
 
 Never delete or shorten `## Dokumentation`, `## Testing`, `## Git` or `## Ponytail`. Never drop `## Goal` or `## Tech Stack` below one substantive line each. Those six sections are the floor.
 
-## Step 8 — Write and report
+## Step 8 — Write CLAUDE.md
 
-Write `CLAUDE.md` to the project root. Tell the user the final line count, which sections were included, and — if this was a Merge — a one-line note of what was kept from the old file vs. replaced.
+Write `CLAUDE.md` to the project root.
+
+## Step 9 — Make sure Ponytail is installed
+
+The CLAUDE.md relies on the Ponytail plugin, so make it available on two levels:
+
+**Project (for everyone who opens the repo):** make sure `.claude/settings.json` in the project root contains the marketplace and the enabled plugin. Create the file if it's missing; if it exists, add only the missing keys and keep everything else untouched. Never write to `.claude/settings.local.json`.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": { "source": "git", "url": "https://github.com/DietrichGebert/ponytail.git" }
+    }
+  },
+  "enabledPlugins": { "ponytail@ponytail": true }
+}
+```
+
+**Local (this machine):** run `claude plugin list`. If `ponytail@ponytail` is listed and enabled, do nothing. If it's installed but disabled, ask (AskUserQuestion) and run `claude plugin enable ponytail@ponytail`. If it's missing, ask (AskUserQuestion) whether to install it, then run:
+
+```bash
+claude plugin marketplace add https://github.com/DietrichGebert/ponytail.git
+claude plugin install ponytail@ponytail
+```
+
+If the user declines, or the commands fail, continue and mention it in the report. The project settings still offer the install on the next session start.
+
+## Step 10 — Report
+
+Tell the user the final line count, which sections were included, whether `.claude/settings.json` was created or extended, the local Ponytail status (already present / installed / declined), and — if this was a Merge — a one-line note of what was kept from the old file vs. replaced. Mention that a newly installed plugin only becomes active in a new Claude Code session.
