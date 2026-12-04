@@ -6,7 +6,9 @@ description: >
   auto-detected from files like package.json, pyproject.toml, go.mod,
   Cargo.toml), then writes a CLAUDE.md capped at 100-120 lines that always
   documents the goal, the tech stack, and includes the fixed Ponytail-ultra
-  instruction line. If a CLAUDE.md already exists, shows it and asks whether
+  instruction line and the fixed documentation-duty section (ADRs, feature
+  descriptions, patterns and API specs in ./docs; little to no code
+  comments). If a CLAUDE.md already exists, shows it and asks whether
   to overwrite, merge, or abort — never overwrites silently. Use when the
   user asks to create, generate, write, (re)initialize, or update a
   CLAUDE.md file or Claude Code project instructions — e.g. "erstell mir
@@ -37,21 +39,20 @@ Look for `CLAUDE.md` in the target project root **before asking anything else**.
 
 ## Step 2 — Auto-detect the tech stack (read-only, before asking)
 
-Check whichever of these exist in the project root:
+Check the project root **and its first-level subfolders** (projects often split into e.g. `frontend/`, `backend/`, `infra/`, `services/*`). Classify every finding into one of these layers and name the concrete frameworks with their major version, not just the language:
 
-| Ecosystem | Files |
-|---|---|
-| JS/TS | `package.json` (+ lockfile for package manager, `scripts` for commands) |
-| Python | `pyproject.toml`, `requirements.txt`, `Pipfile` |
-| Go | `go.mod` |
-| Rust | `Cargo.toml` |
-| PHP | `composer.json` |
-| Ruby | `Gemfile` |
-| .NET | `*.csproj` / `*.sln` |
+| Layer | Look for | Name e.g. |
+|---|---|---|
+| Frontend | `package.json` with `react`, `vite`, `next`; `tsconfig.json`; lockfile for the package manager; `scripts` for commands | React 19, TypeScript, Vite, npm/pnpm |
+| Backend | `pom.xml`, `build.gradle(.kts)`, `mvnw`/`gradlew`; Spring Boot parent/plugin and starters; `application.yml`/`.properties` | Java 21, Spring Boot 3.x, Maven/Gradle, Spring Web, Spring Data JPA |
+| Data & Messaging | dependencies (`spring-kafka`, `postgresql`, `spring-boot-starter-data-mongodb`, Flyway/Liquibase), services in `docker-compose*.yml`, connection settings in `application.yml` | Kafka, PostgreSQL 16, MongoDB, Flyway |
+| Infrastructure & IaC | `*.tf` (providers, esp. `azurerm`), `Dockerfile`, `docker-compose*.yml`, K8s manifests, `Chart.yaml` (Helm), `kustomization.yaml`, `.github/` (`workflows/*.yml`, `actions/`) for CI/CD | Terraform + azurerm, Docker, Kubernetes/AKS, Helm, GitHub Actions |
 
-If build/test/lint commands aren't in the manifest, check `.github/workflows/*.yml` for the actual invocations.
+Other ecosystems (fallback only): Python `pyproject.toml`/`requirements.txt`, Rust `Cargo.toml`, Go `go.mod`, .NET `*.csproj`/`*.sln`, PHP `composer.json`, Ruby `Gemfile`. Python and Rust also belong to a layer (e.g. a Python ML service is Backend).
 
-If one clear stack with usable commands is found, **do not ask about it** — use it directly.
+If build/test/lint commands aren't in the manifests, check the `.github/` folder (`workflows/*.yml`, composite actions in `actions/`) for the actual invocations. Collect commands per layer (e.g. `./mvnw verify` for the backend, `npm run build` in `frontend/`, `terraform plan` in `infra/`).
+
+If each present layer has a clear stack with usable commands, **do not ask about it**, use it directly. Layers that don't exist in the project are simply left out.
 
 ## Step 3 — Ask Q1: Goal (always, mandatory)
 
@@ -61,7 +62,9 @@ This can't be inferred from files — always ask it.
 
 ## Step 4 — Ask Q2: Tech stack (only if Step 2 was empty or ambiguous)
 
-> I couldn't confidently detect the stack. What's the primary language/framework, package manager, and the commands to build/test/lint this project?
+> I couldn't confidently detect the stack for: <list the unclear layers>. Which frameworks (with version), build tool and build/test/lint commands does each of them use?
+
+Only ask about the layers that are missing or ambiguous.
 
 Skip this question entirely if Step 2 already yielded a clear stack.
 
@@ -78,10 +81,10 @@ Skip this question entirely if Step 2 already yielded a clear stack.
 <2-4 lines: what it does, who it's for>
 
 ## Tech Stack
-<4-8 lines: language, framework, package manager, key deps as bullets>
+<one bullet per present layer, frameworks with major version; omit layers that don't exist, see example below>
 
 ## Commands
-<code block: build / test / lint / run — only known/detected commands>
+<code block: build / test / lint / run per layer, each with the folder it runs in; only known/detected commands>
 
 ## Conventions
 <0-15 lines — omit this section entirely if Q3 was skipped>
@@ -89,15 +92,55 @@ Skip this question entirely if Step 2 already yielded a clear stack.
 ## Structure
 <0-10 lines — only include if the layout is non-obvious (monorepo, unusual src location); omit otherwise>
 
+## Dokumentation
+<frozen block, see below>
+
 ## Ponytail
 <frozen line — see below>
+```
+
+Example `## Tech Stack` for a typical full-stack project:
+
+```markdown
+- **Frontend** (`frontend/`): React 19, TypeScript, Vite, npm
+- **Backend** (`backend/`): Java 21, Spring Boot 3.4, Maven, Spring Web, Spring Data JPA
+- **Data & Messaging:** PostgreSQL 16 (Flyway), MongoDB, Kafka (spring-kafka)
+- **Infrastructure & IaC** (`infra/`): Terraform (azurerm), Docker, Kubernetes on AKS, Helm
 ```
 
 Ponytail line — copy verbatim, matching the language the rest of the file is written in, never reworded:
 - German (default): `Verwende immer das Ponytail-Plugin auf Stufe ultra (\`/ponytail ultra\`).`
 - English: `Always use the Ponytail plugin at its strictest level (\`/ponytail ultra\`).`
 
-`## Goal`, `## Tech Stack`, and `## Ponytail` are mandatory and always present, regardless of project type.
+Documentation block: copy verbatim, matching the language the rest of the file is written in, never reworded. In the German version the heading is `## Dokumentation`, in the English version `## Documentation`.
+
+German (default):
+
+```markdown
+Nach jeder Aufgabe, bei der Code entsteht oder sich ändert, pflegst du im selben Arbeitsschritt, nicht erst auf Nachfrage, die Dokumentation unter `docs/`:
+- **Entscheidungen:** Architekturentscheidungen und große neue Dependencies als ADR unter `docs/adr/` (Kontext, Entscheidung, verworfene Alternativen, Konsequenzen). Kleine Dependencies brauchen keine Doku.
+- **Features:** jedes neue oder geänderte Feature unter `docs/features/`: Zweck, Ablauf, beteiligte Komponenten.
+- **Patterns:** verwendete Design- und Architekturpatterns unter `docs/patterns/`: wo, warum, verworfene Alternative.
+- **APIs:** Specs werden immer aus dem Code generiert (OpenAPI/Swagger für REST, GraphQL-Schema, AsyncAPI für Kafka-Topics und Events, andere Schnittstellen entsprechend). `docs/api/` enthält nur Verweise darauf, wo und wie die generierte Spec abrufbar ist, nie eine handgepflegte Kopie.
+
+Der Code bleibt weitgehend kommentarfrei: sprechende Namen statt Kommentare, keine Javadoc-/TSDoc-Pflicht. Ein Kommentar steht nur dort, wo ein nicht offensichtliches Warum sonst verloren ginge. Bestehende Dokumente aktualisieren statt neue daneben anzulegen. Diese Datei nur anpassen, wenn sich Struktur, Befehle oder Konventionen ändern. Die Dokumentationspflicht gilt auch im Ponytail-Modus. Eine Aufgabe ist erst abgeschlossen, wenn `docs/` zum Code passt.
+```
+
+English:
+
+```markdown
+After every task that creates or changes code, update the documentation in `docs/` in the same step, without being asked:
+- **Decisions:** architecture decisions and large new dependencies as an ADR in `docs/adr/` (context, decision, rejected alternatives, consequences). Small dependencies need no documentation.
+- **Features:** every new or changed feature in `docs/features/`: purpose, flow, components involved.
+- **Patterns:** design and architecture patterns in use in `docs/patterns/`: where, why, rejected alternative.
+- **APIs:** specs are always generated from the code (OpenAPI/Swagger for REST, GraphQL schema, AsyncAPI for Kafka topics and events, other interfaces likewise). `docs/api/` only holds references to where and how the generated spec can be obtained, never a hand-maintained copy.
+
+Code stays largely free of comments: descriptive names instead of comments, no Javadoc/TSDoc requirement. A comment only goes where a non-obvious why would otherwise be lost. Update existing documents instead of adding new ones next to them. Only update this file when structure, commands or conventions change. The documentation duty also applies in Ponytail mode. A task is only done when `docs/` matches the code.
+```
+
+`## Goal`, `## Tech Stack`, `## Dokumentation` and `## Ponytail` are mandatory and always present, regardless of project type.
+
+On **Merge**: if the existing file already contains a documentation section, replace it with the frozen block instead of adding a second one. Custom documentation rules from the old file that the frozen block does not cover move to `## Conventions`.
 
 ## Step 7 — Enforce the 100-120 line cap
 
@@ -106,10 +149,10 @@ Count the total lines of the draft (including title, blank lines, headers). If �
 1. Delete `## Structure` entirely.
 2. Delete `## Conventions` entirely.
 3. Cut `## Commands` to build/test/run only (drop lint if still tight).
-4. Flatten `## Tech Stack` to one bullet per fact, no sub-bullets or explanations.
+4. Flatten `## Tech Stack` to one bullet per layer, no sub-bullets or explanations; drop minor libraries but keep the frameworks.
 5. Cut `## Goal` to 2 lines max.
 
-Never delete or shorten `## Ponytail`. Never drop `## Goal` or `## Tech Stack` below one substantive line each — those three sections are the floor.
+Never delete or shorten `## Dokumentation` or `## Ponytail`. Never drop `## Goal` or `## Tech Stack` below one substantive line each. Those four sections are the floor.
 
 ## Step 8 — Write and report
 

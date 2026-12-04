@@ -1,6 +1,6 @@
 # create-claude-md
 
-Ein Claude Code Skill, der per kurzem Interview eine projektspezifische `CLAUDE.md` erstellt – maximal 100-120 Zeilen lang, immer mit Ziel, Tech-Stack und der festen Anweisung, das Ponytail-Plugin auf Stufe `ultra` zu nutzen.
+Ein Claude Code Skill, der per kurzem Interview eine projektspezifische `CLAUDE.md` erstellt – maximal 100-120 Zeilen lang, immer mit Ziel, Tech-Stack, einer festen Dokumentationspflicht und der festen Anweisung, das Ponytail-Plugin auf Stufe `ultra` zu nutzen.
 
 ## Installation
 
@@ -32,13 +32,30 @@ Alternativ reicht auch eine natürlichsprachliche Anfrage wie *"erstell mir eine
 ### Ablauf
 
 1. **Bestehende CLAUDE.md?** Falls im Projekt schon eine `CLAUDE.md` existiert, zeigt Claude sie an und fragt: **Overwrite** (neu schreiben), **Merge** (bestehenden Inhalt behalten, nur Lücken ergänzen) oder **Abort** (abbrechen, nichts wird verändert).
-2. **Tech-Stack-Erkennung.** Claude scannt automatisch `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml` etc. – erkannte Fakten werden nicht extra abgefragt.
+2. **Tech-Stack-Erkennung.** Claude scannt das Projekt-Root und die erste Unterordner-Ebene (z. B. `frontend/`, `backend/`, `infra/`) und ordnet die Funde Schichten zu, Frameworks jeweils mit Major-Version:
+   - **Frontend:** `package.json`, `tsconfig.json` (z. B. React, TypeScript, Vite)
+   - **Backend:** `pom.xml`, `build.gradle`, `application.yml` (z. B. Java, Spring Boot)
+   - **Data & Messaging:** Abhängigkeiten und `docker-compose*.yml` (z. B. PostgreSQL, MongoDB, Kafka)
+   - **Infrastructure & IaC:** `*.tf`, `Dockerfile`, K8s-/Helm-Manifeste, `.github/` für CI/CD (z. B. Terraform, AKS, GitHub Actions)
+
+   Andere Ökosysteme (Python, Rust, Go, .NET, PHP, Ruby) werden als Fallback erkannt. Build-, Test- und Lint-Befehle kommen aus den Manifesten oder aus `.github/`. Was eindeutig erkannt wurde, fragt Claude nicht extra ab.
 3. **Kurzes Interview.** Du beantwortest bis zu drei Fragen:
    - Ziel/Zweck des Projekts (immer gefragt, kann nicht automatisch erkannt werden)
-   - Tech-Stack (nur falls Schritt 2 nichts Eindeutiges gefunden hat)
+   - Tech-Stack (nur für Schichten, die in Schritt 2 fehlen oder unklar sind)
    - Konventionen/Constraints (optional, mit "skip" überspringbar)
 4. **Fertige CLAUDE.md.** Claude schreibt die Datei ins Projekt-Root und meldet Zeilenzahl sowie enthaltene Abschnitte.
 
 ### Ergebnis
 
-Die generierte `CLAUDE.md` enthält immer die Abschnitte `Goal`, `Tech Stack` und `Ponytail` (Pflicht), optional `Commands`, `Conventions` und `Structure` – und bleibt garantiert bei maximal 120 Zeilen.
+Die generierte `CLAUDE.md` enthält immer die Abschnitte `Goal`, `Tech Stack`, `Dokumentation` und `Ponytail` (Pflicht), optional `Commands`, `Conventions` und `Structure` – und bleibt garantiert bei maximal 120 Zeilen.
+
+### Dokumentationspflicht
+
+Der Abschnitt `Dokumentation` ist ein fester Textblock (Deutsch oder Englisch). Er verpflichtet Claude, nach jeder Code-Änderung im selben Schritt `docs/` zu pflegen:
+
+- **ADRs** unter `docs/adr/` für Architekturentscheidungen und große neue Dependencies (kleine Dependencies werden nicht dokumentiert)
+- **Feature-Beschreibungen** unter `docs/features/`
+- **Patterns** unter `docs/patterns/`
+- **APIs:** Specs (OpenAPI/Swagger, GraphQL, AsyncAPI für Kafka) werden immer aus dem Code generiert, `docs/api/` verweist nur darauf
+
+Der Code selbst bleibt weitgehend kommentarfrei, Kommentare gibt es nur für ein nicht offensichtliches Warum. Bei **Merge** ersetzt der feste Block einen vorhandenen Dokumentationsabschnitt, eigene Regeln daraus wandern nach `Conventions`.
