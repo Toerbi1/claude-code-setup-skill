@@ -98,6 +98,7 @@ On **Merge**, the fixed blocks replace existing sections about documentation, te
 The skill makes sure the [Ponytail plugin](https://github.com/DietrichGebert/ponytail) is available:
 
 - **Project:** the marketplace (`extraKnownMarketplaces`) and `enabledPlugins` are added to `.claude/settings.json`. Claude Code then offers the install to everyone who opens the repo. Existing settings are kept.
+- **Level `ultra` as default:** `"env": { "PONYTAIL_DEFAULT_MODE": "ultra" }` is added to the same file. Without it every new session starts on `full`, because the line in the CLAUDE.md is only a request to Claude, not a setting.
 - **Local:** if Ponytail is missing on your machine, Claude installs it via `claude plugin install` after asking. It becomes active in the next session.
 
 ## License

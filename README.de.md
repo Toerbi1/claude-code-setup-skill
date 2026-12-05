@@ -96,6 +96,7 @@ Bei **Merge** ersetzen die festen Blöcke vorhandene Abschnitte zu Dokumentation
 Der Skill sorgt dafür, dass das [Ponytail-Plugin](https://github.com/DietrichGebert/ponytail) verfügbar ist:
 
 - **Projekt:** In `.claude/settings.json` werden Marketplace (`extraKnownMarketplaces`) und `enabledPlugins` ergänzt. Claude Code bietet die Installation dann jedem an, der das Repo öffnet. Bestehende Einstellungen bleiben erhalten.
+- **Stufe `ultra` als Standard:** In dieselbe Datei kommt `"env": { "PONYTAIL_DEFAULT_MODE": "ultra" }`. Ohne den Eintrag startet jede neue Session auf `full`, denn die Zeile in der CLAUDE.md ist nur eine Bitte an Claude und keine Einstellung.
 - **Lokal:** Fehlt Ponytail auf dem eigenen Rechner, installiert Claude es nach Rückfrage per `claude plugin install`. Aktiv ist es ab der nächsten Session.
 
 ## Lizenz

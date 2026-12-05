@@ -214,7 +214,7 @@ Write `CLAUDE.md` to the project root.
 
 The CLAUDE.md relies on the Ponytail plugin, so make it available on two levels:
 
-**Project (for everyone who opens the repo):** make sure `.claude/settings.json` in the project root contains the marketplace and the enabled plugin. Create the file if it's missing; if it exists, add only the missing keys and keep everything else untouched. Never write to `.claude/settings.local.json`.
+**Project (for everyone who opens the repo):** make sure `.claude/settings.json` in the project root contains the marketplace, the enabled plugin and the default mode. Create the file if it's missing; if it exists, add only the missing keys and keep everything else untouched (inside an existing `env` object, add only `PONYTAIL_DEFAULT_MODE`). Never write to `.claude/settings.local.json`.
 
 ```json
 {
@@ -223,9 +223,12 @@ The CLAUDE.md relies on the Ponytail plugin, so make it available on two levels:
       "source": { "source": "git", "url": "https://github.com/DietrichGebert/ponytail.git" }
     }
   },
-  "enabledPlugins": { "ponytail@ponytail": true }
+  "enabledPlugins": { "ponytail@ponytail": true },
+  "env": { "PONYTAIL_DEFAULT_MODE": "ultra" }
 }
 ```
+
+The `env` entry makes every new session in this project start on `ultra`: Ponytail's startup hook reads `PONYTAIL_DEFAULT_MODE`, and without it sessions start on `full`. The Ponytail line in the CLAUDE.md alone is only a request to Claude, not a setting. If `env` already sets `PONYTAIL_DEFAULT_MODE` to a different value, ask (AskUserQuestion) before changing it.
 
 **Local (this machine):** run `claude plugin list`. If `ponytail@ponytail` is listed and enabled, do nothing. If it's installed but disabled, ask (AskUserQuestion) and run `claude plugin enable ponytail@ponytail`. If it's missing, ask (AskUserQuestion) whether to install it, then run:
 
@@ -238,4 +241,4 @@ If the user declines, or the commands fail, continue and mention it in the repor
 
 ## Step 10 — Report
 
-Tell the user the final line count, which sections were included, whether `.claude/settings.json` was created or extended, the local Ponytail status (already present / installed / declined), and — if this was a Merge — a one-line note of what was kept from the old file vs. replaced. Mention that a newly installed plugin only becomes active in a new Claude Code session.
+Tell the user the final line count, which sections were included, whether `.claude/settings.json` was created or extended, the local Ponytail status (already present / installed / declined), and — if this was a Merge — a one-line note of what was kept from the old file vs. replaced. Mention that a newly installed plugin and the `ultra` default mode only take effect in a new Claude Code session.
